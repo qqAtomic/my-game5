@@ -1,16 +1,15 @@
-// ===== SPACE CLICKER v2 - CLEAN FINAL FIX =====
+// ===== SPACE CLICKER v2 - FIXED FINAL VERSION =====
 
 (function () {
   const SAVE_KEY = "space_clicker_v2_save";
 
   // =========================
-  // TELEGRAM SAFE INIT
+  // TELEGRAM SAFE INIT (FIXED)
   // =========================
 
-  function initTelegram() {
+  function getTelegramUser() {
     const tg = window.Telegram?.WebApp;
 
-    // если не в Telegram
     if (!tg) {
       return {
         isTelegram: false,
@@ -18,7 +17,10 @@
       };
     }
 
-    tg.ready();
+    try {
+      tg.ready();
+      tg.expand?.();
+    } catch (e) {}
 
     const user = tg.initDataUnsafe?.user;
 
@@ -28,7 +30,8 @@
     };
   }
 
-  const TG = initTelegram();
+  // ⚠️ ВАЖНО: теперь не фиксируем guest слишком рано
+  const TG = getTelegramUser();
 
   window.IS_TELEGRAM = TG.isTelegram;
   window.USER = TG.user;
@@ -144,13 +147,14 @@
   }, 5000);
 
   // =========================
-  // START
+  // START GAME
   // =========================
 
   window.addEventListener("load", () => {
     syncToGame();
+
     console.log("SPACE CLICKER LOADED");
-    console.log("IS_TELEGRAM:", window.IS_TELEGRAM);
+    console.log("TELEGRAM MODE:", window.IS_TELEGRAM);
     console.log("USER:", window.USER);
   });
 
