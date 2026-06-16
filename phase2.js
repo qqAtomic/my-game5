@@ -150,6 +150,31 @@
   // CRITICAL TAP
   // =========================
 
+setTimeout(() => {
+  const info = {
+    telegram: !!window.Telegram?.WebApp,
+    initData: window.Telegram?.WebApp?.initData || "NO INIT DATA",
+    user: window.Telegram?.WebApp?.initDataUnsafe?.user || "NO USER"
+  };
+
+  const div = document.createElement("div");
+  div.style.position = "fixed";
+  div.style.top = "10px";
+  div.style.left = "10px";
+  div.style.background = "black";
+  div.style.color = "lime";
+  div.style.padding = "10px";
+  div.style.zIndex = "999999";
+  div.style.fontSize = "12px";
+  div.style.maxWidth = "90%";
+
+  div.innerText =
+    "TG DEBUG:\n" +
+    JSON.stringify(info, null, 2);
+
+  document.body.appendChild(div);
+}, 1500);
+
 console.log("===== TELEGRAM DEBUG START =====");
 console.log("window.Telegram:", window.Telegram);
 console.log("WebApp:", window.Telegram?.WebApp);
