@@ -150,6 +150,10 @@
   // CRITICAL TAP
   // =========================
 
+console.log("TG:", window.Telegram?.WebApp);
+console.log("INIT DATA:", window.Telegram?.WebApp?.initData);
+console.log("USER:", window.Telegram?.WebApp?.initDataUnsafe?.user);
+
   document.addEventListener("click", function () {
     if (Math.random() < 0.05) {
       window.state.coins += 10;
