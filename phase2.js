@@ -150,9 +150,14 @@
   // CRITICAL TAP
   // =========================
 
-console.log("TG:", window.Telegram?.WebApp);
-console.log("INIT DATA:", window.Telegram?.WebApp?.initData);
-console.log("USER:", window.Telegram?.WebApp?.initDataUnsafe?.user);
+console.log("===== TELEGRAM DEBUG START =====");
+console.log("window.Telegram:", window.Telegram);
+console.log("WebApp:", window.Telegram?.WebApp);
+console.log("initData:", window.Telegram?.WebApp?.initData);
+console.log("initDataUnsafe:", window.Telegram?.WebApp?.initDataUnsafe);
+console.log("user:", window.Telegram?.WebApp?.initDataUnsafe?.user);
+console.log("===== DEBUG END =====");
+alert(JSON.stringify(window.Telegram?.WebApp?.initDataUnsafe));
 
   document.addEventListener("click", function () {
     if (Math.random() < 0.05) {
