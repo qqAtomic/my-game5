@@ -1,25 +1,40 @@
-// ===== SPACE CLICKER v2 - FULL STABLE BUILD =====
+// ===== SPACE CLICKER v2 - CLEAN FINAL FIX =====
 
 (function () {
-  const KEY = "space_clicker_v2_save";
+  const SAVE_KEY = "space_clicker_v2_save";
 
   // =========================
-  // SAFE TELEGRAM / GUEST MODE
+  // TELEGRAM SAFE INIT
   // =========================
 
-  window.Telegram = window.Telegram || {};
-  window.Telegram.WebApp = window.Telegram.WebApp || null;
+  function initTelegram() {
+    const tg = window.Telegram?.WebApp;
 
-  const tg = window.Telegram.WebApp;
+    // если не в Telegram
+    if (!tg) {
+      return {
+        isTelegram: false,
+        user: { id: "guest", first_name: "Guest", username: "guest" }
+      };
+    }
 
-  window.IS_TELEGRAM = !!(tg && tg.initDataUnsafe && tg.initDataUnsafe.user);
+    tg.ready();
 
-  window.USER = window.IS_TELEGRAM
-    ? tg.initDataUnsafe.user
-    : { id: "guest", first_name: "Guest", username: "guest" };
+    const user = tg.initDataUnsafe?.user;
+
+    return {
+      isTelegram: !!user,
+      user: user || { id: "guest", first_name: "Guest", username: "guest" }
+    };
+  }
+
+  const TG = initTelegram();
+
+  window.IS_TELEGRAM = TG.isTelegram;
+  window.USER = TG.user;
 
   // =========================
-  // SAFE GLOBAL STATE (IMPORTANT FIX)
+  // GLOBAL STATE
   // =========================
 
   window.state = window.state || {
@@ -28,47 +43,21 @@
   };
 
   // =========================
-  // MODAL SAFE FALLBACK
-  // =========================
-
-  window.showModal =
-    window.showModal ||
-    function (text) {
-      console.log("[MODAL]", text);
-      alert(text);
-    };
-
-  // =========================
-  // GLOBAL ERROR PROTECTION
-  // =========================
-
-  window.onerror = function (msg) {
-    console.log("JS ERROR:", msg);
-    return true;
-  };
-
-  window.addEventListener("unhandledrejection", function (e) {
-    console.log("PROMISE ERROR:", e.reason);
-  });
-
-  // =========================
   // SAVE SYSTEM
   // =========================
 
-  const KEY_SAVE = "space_clicker_v2_save";
-
   function load() {
     try {
-      return JSON.parse(localStorage.getItem(KEY_SAVE)) || {};
-    } catch (e) {
+      return JSON.parse(localStorage.getItem(SAVE_KEY)) || {};
+    } catch {
       return {};
     }
   }
 
   function save(data) {
     try {
-      localStorage.setItem(KEY_SAVE, JSON.stringify(data));
-    } catch (e) {}
+      localStorage.setItem(SAVE_KEY, JSON.stringify(data));
+    } catch {}
   }
 
   let data = load();
@@ -76,12 +65,8 @@
   data.coins = data.coins || 0;
   data.energy = data.energy || 100;
   data.lastLogin = data.lastLogin || Date.now();
-  data.streak = data.streak || 1;
   data.lastDaily = data.lastDaily || 0;
-
-  // =========================
-  // SYNC SYSTEM
-  // =========================
+  data.streak = data.streak || 1;
 
   function syncToGame() {
     window.state.coins = data.coins;
@@ -94,22 +79,13 @@
   }
 
   // =========================
-  // OFFLINE INCOME
+  // OFFLINE REWARD
   // =========================
 
-  const now = Date.now();
-  const diff = Math.min(now - data.lastLogin, 12 * 60 * 60 * 1000);
+  const diff = Math.min(Date.now() - data.lastLogin, 12 * 60 * 60 * 1000);
   const offlineGain = Math.floor(diff / 1000 / 10);
 
-  if (diff > 5000) {
-    data.coins += offlineGain;
-
-    window.addEventListener("load", () => {
-      setTimeout(() => {
-        showModal("💤 Offline income: +" + offlineGain + " coins");
-      }, 800);
-    });
-  }
+  data.coins += offlineGain;
 
   // =========================
   // DAILY REWARD
@@ -124,72 +100,25 @@
 
       const reward = 500 * data.streak;
       data.coins += reward;
-
-      window.addEventListener("load", () => {
-        setTimeout(() => {
-          showModal("🎁 Daily reward day " + data.streak + ": +" + reward);
-        }, 1200);
-      });
     }
   }
 
   checkDaily();
 
   // =========================
-  // CLICK SYSTEM (FIXED - MAIN PROBLEM SOLVED)
+  // CLICK SYSTEM
   // =========================
 
   document.addEventListener("click", function () {
     window.state.coins += 1;
     data.coins = window.state.coins;
-
-    console.log("+1 coin →", data.coins);
   });
 
-  // =========================
-  // CRITICAL TAP
-  // =========================
-
-setTimeout(() => {
-  const info = {
-    telegram: !!window.Telegram?.WebApp,
-    initData: window.Telegram?.WebApp?.initData || "NO INIT DATA",
-    user: window.Telegram?.WebApp?.initDataUnsafe?.user || "NO USER"
-  };
-
-  const div = document.createElement("div");
-  div.style.position = "fixed";
-  div.style.top = "10px";
-  div.style.left = "10px";
-  div.style.background = "black";
-  div.style.color = "lime";
-  div.style.padding = "10px";
-  div.style.zIndex = "999999";
-  div.style.fontSize = "12px";
-  div.style.maxWidth = "90%";
-
-  div.innerText =
-    "TG DEBUG:\n" +
-    JSON.stringify(info, null, 2);
-
-  document.body.appendChild(div);
-}, 1500);
-
-console.log("===== TELEGRAM DEBUG START =====");
-console.log("window.Telegram:", window.Telegram);
-console.log("WebApp:", window.Telegram?.WebApp);
-console.log("initData:", window.Telegram?.WebApp?.initData);
-console.log("initDataUnsafe:", window.Telegram?.WebApp?.initDataUnsafe);
-console.log("user:", window.Telegram?.WebApp?.initDataUnsafe?.user);
-console.log("===== DEBUG END =====");
-alert(JSON.stringify(window.Telegram?.WebApp?.initDataUnsafe));
-
+  // critical tap
   document.addEventListener("click", function () {
     if (Math.random() < 0.05) {
       window.state.coins += 10;
       data.coins = window.state.coins;
-
-      console.log("CRITICAL TAP!");
     }
   });
 
@@ -200,11 +129,8 @@ alert(JSON.stringify(window.Telegram?.WebApp?.initDataUnsafe));
   setInterval(() => {
     if (Math.random() < 0.15) {
       const reward = Math.floor(Math.random() * 500) + 50;
-
       window.state.coins += reward;
       data.coins = window.state.coins;
-
-      console.log("Cosmic event +" + reward);
     }
   }, 15000);
 
@@ -218,16 +144,14 @@ alert(JSON.stringify(window.Telegram?.WebApp?.initDataUnsafe));
   }, 5000);
 
   // =========================
-  // START GAME (CRITICAL FIX)
+  // START
   // =========================
 
-  function startGame() {
-    console.log("GAME STARTED");
-
+  window.addEventListener("load", () => {
     syncToGame();
+    console.log("SPACE CLICKER LOADED");
+    console.log("IS_TELEGRAM:", window.IS_TELEGRAM);
+    console.log("USER:", window.USER);
+  });
 
-    showModal("🚀 Game Loaded");
-  }
-
-  window.addEventListener("load", startGame);
 })();
