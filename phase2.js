@@ -1,5 +1,7 @@
 // ===== SPACE CLICKER v2 - FIXED FINAL VERSION =====
 
+alert("NEW VERSION 123");
+
 (function () {
   const SAVE_KEY = "space_clicker_v2_save";
 
