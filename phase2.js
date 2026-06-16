@@ -1,9 +1,5 @@
 // ===== SPACE CLICKER v2 - FIXED FINAL VERSION =====
 
-console.log("TG OBJECT:", window.Telegram?.WebApp);
-console.log("INIT DATA:", window.Telegram?.WebApp?.initData);
-console.log("INIT DATA UNSAFE:", window.Telegram?.WebApp?.initDataUnsafe);
-
 (function () {
   const SAVE_KEY = "space_clicker_v2_save";
 
